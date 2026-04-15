@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天文展場互動導覽</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; padding: 1rem; }
+  .guide-wrap { max-width: 780px; margin: 0 auto; }
+  .header-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #e0ddd5; background: #fff; border-radius: 12px; padding: 1rem 1.25rem; }
+  .header-title { font-size: 20px; font-weight: 500; color: #1a1a1a; }
+  .header-sub { font-size: 13px; color: #666; margin-top: 2px; }
+  .role-row { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .role-btn { padding: 6px 16px; border-radius: 999px; border: 1px solid #ccc; background: #fff; cursor: pointer; font-size: 13px; color: #666; transition: all .15s; }
+  .role-btn:hover { background: #f5f5f0; }
+  .role-btn.active { background: #E6F1FB; color: #0C447C; border-color: #378ADD; font-weight: 500; }
+  .route-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 1.5rem; overflow-x: auto; padding-bottom: 4px; }
+  .zone-pill { padding: 5px 14px; border-radius: 999px; font-size: 12px; cursor: pointer; border: 1px solid #ddd; background: #f5f5f0; color: #666; transition: all .15s; white-space: nowrap; }
+  .zone-pill:hover { border-color: #999; color: #333; }
+  .zone-pill.active { background: #3C3489; color: #CECBF6; border-color: #3C3489; font-weight: 500; }
+  .arrow-sep { color: #bbb; font-size: 12px; }
+  .content-card { background: #fff; border: 1px solid #e0ddd5; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .guide-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid #e0ddd5; }
+  .guide-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; flex-shrink: 0; }
+  .guide-name { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+  .guide-desc { font-size: 12px; color: #888; }
+  .speech-bubble { background: #f5f5f0; border-radius: 8px; padding: 1rem 1.1rem; font-size: 14px; color: #1a1a1a; line-height: 1.8; margin-bottom: 0.75rem; }
+  .planet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; margin-top: 1rem; }
+  .planet-chip { padding: 6px 8px; border-radius: 8px; text-align: center; font-size: 12px; cursor: pointer; border: 1px solid #ddd; background: #f5f5f0; color: #666; transition: all .15s; }
+  .planet-chip:hover { border-color: #7F77DD; color: #3C3489; background: #EEEDFE; }
+  .planet-chip.selected { background: #EEEDFE; color: #3C3489; border-color: #7F77DD; font-weight: 500; }
+  .planet-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+  .planet-detail { background: #f5f5f0; border-radius: 8px; padding: 1rem 1.1rem; margin-top: 0.75rem; font-size: 13px; line-height: 1.8; color: #1a1a1a; border: 1px solid #ddd; display: none; }
+  .planet-detail.show { display: block; }
+  .planet-detail-title { font-size: 15px; font-weight: 500; margin-bottom: 0.5rem; }
+  .fact-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.75rem; }
+  .fact-badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; background: #E6F1FB; color: #185FA5; border: 1px solid #B5D4F4; }
+  .zone-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-bottom: 0.5rem; border: 1px solid; font-weight: 500; }
+  .tag-rainbow { background: #FAEEDA; color: #633806; border-color: #FAC775; }
+  .tag-planet  { background: #EEEDFE; color: #26215C; border-color: #AFA9EC; }
+  .tag-sky     { background: #E1F5EE; color: #04342C; border-color: #5DCAA5; }
+  .tag-star    { background: #FAECE7; color: #4A1B0C; border-color: #F0997B; }
+  .next-btn { padding: 7px 18px; border-radius: 8px; font-size: 13px; border: 1px solid #ccc; background: #fff; cursor: pointer; color: #333; }
+  .next-btn:hover { background: #f5f5f0; }
+  .next-btn.primary { background: #3C3489; color: #CECBF6; border-color: #3C3489; }
+  .next-btn.primary:hover { background: #26215C; }
+</style>
+</head>
+<body>
+<div class="guide-wrap">
+  <div class="header-bar">
+    <div style="font-size:24px">🔭</div>
+    <div>
+      <div class="header-title">天文展場互動導覽</div>
+      <div class="header-sub">二樓 · 彩虹橋 → 八大行星 → 天球區 → 星座盤</div>
+    </div>
+  </div>
+
+  <div class="role-row" id="roleRow">
+    <button class="role-btn active" onclick="setRole('kid')" data-r="kid">國小生</button>
+    <button class="role-btn" onclick="setRole('mid')" data-r="mid">國中生</button>
+    <button class="role-btn" onclick="setRole('parent')" data-r="parent">家長</button>
+  </div>
+
+  <div class="route-bar">
+    <span class="zone-pill active" id="pill-rainbow" onclick="setZone('rainbow')">彩虹橋</span>
+    <span class="arrow-sep">›</span>
+    <span class="zone-pill" id="pill-planets" onclick="setZone('planets')">八大行星</span>
+    <span class="arrow-sep">›</span>
+    <span class="zone-pill" id="pill-sky" onclick="setZone('sky')">天球區 C10</span>
+    <span class="arrow-sep">›</span>
+    <span class="zone-pill" id="pill-star" onclick="setZone('star')">星座盤 C07</span>
+  </div>
+
+  <div class="content-card" id="mainCard"></div>
+</div>
+
+<script>
+const ROLES = {
+  kid:    { name:'小朋友專屬導覽', desc:'適合國小學生（7-12歲）',  emoji:'🧒', bg:'#EAF3DE', color:'#27500A' },
+  mid:    { name:'探索者導覽',     desc:'適合國中學生（12-15歲）', emoji:'🧑', bg:'#E6F1FB', color:'#0C447C' },
+  parent: { name:'家長陪讀導覽',   desc:'適合親子共學',            emoji:'👨‍👩‍👧', bg:'#FAEEDA', color:'#633806' },
+};
+
+const ZONES = {
+  rainbow: {
+    tag:'tag-rainbow', tagText:'入口 · 彩虹橋',
+    kid:    '歡迎來到二樓！你腳下的這座橋叫做<b>彩虹橋</b>，走過它你就要進入宇宙的世界了！\n\n抬頭看看這裡有沒有彩虹的七種顏色？紅橙黃綠藍靛紫——光通過玻璃或水滴折射之後，就能變出這七種顏色！\n\n等一下我們要去看<b>八大行星</b>，想想看，哪顆行星最大？哪顆最小？',
+    mid:    '歡迎進入二樓展區！彩虹橋代表的是<b>光的色散現象</b>。白光通過稜鏡時，因為不同波長的光折射角不同，才會分解成彩虹光譜，這和天空中雨後彩虹的原理完全相同。\n\n接著前往八大行星區，你將看到太陽系的完整縮影——也可以思考：為什麼冥王星被降級了？',
+    parent: '歡迎帶著孩子踏上二樓展區！彩虹橋是很好的親子話題起點。可以問孩子：「彩虹有幾種顏色？它們是怎麼出現的？」這是關於<b>光的折射與色散</b>的好問題。\n\n接下來路線：八大行星 → 天球區（日地月）→ 星座盤，大約需要 <b>40–60 分鐘</b>。建議在行星區讓孩子自己找出最喜歡的一顆！',
+  },
+  planets: {
+    tag:'tag-planet', tagText:'展區 · 八大行星',
+    kid:    '哇！這裡有八顆大大小小的行星！它們都繞著太陽轉，就像我們跑操場一樣。\n\n最靠近太陽的是<b>水星</b>，跑得最快！最大的是<b>木星</b>，肚子上還有一個超大颱風！\n\n點下面的行星，聽聽每顆的故事吧！',
+    mid:    '八大行星依距離分為<b>類地行星</b>（水、金、地、火）、<b>氣體巨行星</b>（木、土）和<b>冰巨行星</b>（天王、海王）。\n\n金星順時針自轉、天王星橫躺公轉、海王星靠數學計算發現——每顆都有獨特故事！點選行星深入了解。',
+    parent: '八大行星展區通常是孩子最興奮的地方。引導討論方向：\n\n比較大小（地球 vs 木星相差1321倍）、比較溫度（水星溫差600°C、金星表面480°C）、哪顆最可能有生命（火星、木衛二、土衛二）。展場的好奇號模型也在這區！',
+  },
+  sky: {
+    tag:'tag-sky', tagText:'展區 C10 · 天球區',
+    kid:    '這裡是天文日地月的展區，編號 C10！\n\n你知道為什麼會有<b>白天和晚上</b>嗎？因為地球一直在自轉，轉到面對太陽的那一半就是白天，背對太陽就是晚上！\n\n還有，月亮為什麼每天形狀都不一樣？因為我們看到的是月球被太陽照到的那一面，角度每天都在變！',
+    mid:    'C10天球區聚焦<b>日地月幾何關係</b>：地球23.5°傾斜造成四季與晝夜長短差異；月球同步自轉（永遠同一面對地球）；月相週期約29.5天；日食與月食的條件。\n\n展品天球儀可模擬不同緯度、不同季節的星空，值得仔細操作！',
+    parent: 'C10對應國小三年級「日夜與四季」及國中地球科學核心內容。帶孩子找找天球儀，一起回答：台灣在北緯25度，夏至的日出比冬至早幾小時？\n\n月相模型讓孩子動手轉動，直觀理解成因，比教科書更容易記憶！',
+  },
+  star: {
+    tag:'tag-star', tagText:'展區 C07 · 星座盤',
+    kid:    '這裡是星座盤展示，編號 C07！\n\n星座盤是古代人用來認識夜空的地圖！只要轉動圓盤，調整日期和時間，就能知道今晚哪些星座會出現！\n\n你有沒有聽過<b>獵戶座</b>？冬天晚上腰帶有三顆星排成一直線，超好認！',
+    mid:    'C07星座盤對應「天球座標系統」概念。調整日期對齊觀測時間，透明圓窗就是當晚可見星空。\n\n值得注意：<b>星座的界定是人為劃分的</b>——IAU正式劃定88個星座，但中國、阿拉伯、希臘文化對同一片星空有完全不同的詮釋！',
+    parent: 'C07是整個導覽最適合「帶回家繼續的話題」的一站。讓孩子找出今晚可見星座；台灣四季代表：春獅（獅子）、夏鵲（天蠍）、秋方（飛馬）、冬獵（獵戶）。\n\n回家後用 SkySafari 或 Star Walk APP繼續尋找，把展場學習延伸到真實夜空！',
+  },
+};
+
+const PLANETS = [
+  { id:'mercury', icon:'⚫', name:'水星', en:'Mercury',
+    kid:'水星是最靠近太陽的行星，也是最小的！它白天超熱（432°C），晚上超冷（-172°C），溫差有600°C喔！它的名字來自羅馬神話速度最快的信使神——墨丘利，就像頭上插了翅膀的快遞員！',
+    mid:'水星幾乎無大氣層，導致極端溫差達600°C。與太陽有3:2軌道共振——自轉3圈等於公轉2圈，使水星上「一天等於兩年」。是唯一與太陽有軌道共振的行星，無四季變化。',
+    parent:'水星：太陽系溫差最大（600°C）、唯一有軌道共振特性的行星。表面如月球，布滿撞擊坑。和孩子討論：沒有大氣層為什麼溫差這麼大？',
+    facts:['距太陽最近','溫差達600°C','無天然衛星','3:2軌道共振'] },
+  { id:'venus', icon:'🟡', name:'金星', en:'Venus',
+    kid:'金星是天空中除了太陽和月亮之外最亮的星！古代中國人叫它「太白金星」，早上出現叫「啟明」，晚上出現叫「長庚」。它的大氣層超厚，表面溫度有480°C，比水星還燙！',
+    mid:'金星有厚重CO₂大氣與硫酸雲，溫室效應使表面達480°C，大氣壓是地球92倍。八大行星中唯一順時針自轉，推測源於40億年前的撞擊事件。英文名Venus來自羅馬愛與美的女神維納斯。',
+    parent:'金星被稱為「地球的孿生星」，體積相似但環境極度惡劣。絕佳討論素材：溫室效應如果在地球上加劇，會發生什麼？',
+    facts:['全天第三亮','表面480°C','唯一順時針自轉','大氣壓×92'] },
+  { id:'earth', icon:'🔵', name:'地球', en:'Earth',
+    kid:'地球是我們的家！它是太陽系唯一有生命的星球，因為它有液態水、有空氣，還有剛剛好的溫度。地球有一顆衛星，就是月亮！我們大家應該愛護地球環境！',
+    mid:'地球是太陽系密度最大、唯一有液態水的行星。27億年前光合作用產生氧氣，臭氧層形成後保護生命免受紫外線傷害。自轉軸23.4°傾斜造成四季，是目前已知宇宙中唯一有生命的星球。',
+    parent:'地球是整個展區最重要的比較基準：水星是地球0.38倍大；木星是地球1321倍大。強調地球的獨特性，引導環保意識——「讓地球永遠成為子孫最好的家」。',
+    facts:['唯一有生命','唯一液態水','一顆衛星月球','密度最大'] },
+  { id:'mars', icon:'🔴', name:'火星', en:'Mars',
+    kid:'火星是紅色的星球！因為表面覆蓋著紅色的氧化鐵（就是鐵鏽！）。古代中國人叫它「熒惑」，因為它一直在天上移來移去很難捉摸。好奇號探測車現在就在火星上工作！',
+    mid:'火星大氣以CO₂為主，大氣壓僅地球1%，表面富含氧化鐵呈紅色。好奇號（2012年登陸）確認土壤含豐富水分。火星位於太陽系宜居帶，美國與中國都有載人登陸計劃，長遠目標是在火星建立基地。',
+    parent:'火星是現在最熱門的太空探索目標。展場有好奇號模型，和孩子討論：人類移民火星需要解決哪些問題（輻射、低氣壓、低溫、食物）？未來有生之年可能看到人類登陸火星！',
+    facts:['紅色氧化鐵表面','好奇號探測中','宜居帶邊緣','美中都有登陸計劃'] },
+  { id:'jupiter', icon:'🟠', name:'木星', en:'Jupiter',
+    kid:'木星是太陽系最大的行星，體積是地球的1321倍！它的大紅斑是一個已經持續幾百年的超大颱風，比整個地球還大！木星自轉超快，不到10小時就轉一圈！它的英文名Jupiter是羅馬神話的眾神之王！',
+    mid:'木星主要由氫（90%）和氦（10%）組成，沒有固體表面，自轉週期不到10小時是八大行星中最快的。大紅斑是持續逾300年的反氣旋風暴。1610年伽利略發現四顆大衛星（伽利略衛星），是支持日心說的重要證據。現已知95顆衛星，木衛二（歐羅巴）冰層下可能有液態海洋，是尋找地外生命的重點目標。',
+    parent:'木星有絕佳的親子討論點：它的質量比太陽系其他七顆行星加起來還重2.5倍；伽利略因觀測木星衛星支持日心說而被教會迫害——科學史經典案例。木衛二有生命的可能性是很好的延伸話題。',
+    facts:['太陽系最大','體積地球×1321','大紅斑颱風300年+','95顆衛星'] },
+  { id:'saturn', icon:'🪐', name:'土星', en:'Saturn',
+    kid:'土星最特別的就是它漂亮的光環！那些環是由冰塊和岩石碎片組成的，寬度超廣但薄薄地圍繞著土星轉。土星密度很低，理論上可以浮在水上！它在中國古代叫「鎮星」或「填星」！',
+    mid:'土星光環主要由冰粒組成，寬達數十萬公里但厚度僅幾十公尺，著名的「卡西尼縫」寬約4800公里。土星平均密度（0.687 g/cm³）低於水。英文名Saturn來自羅馬農業之神薩圖爾努斯（♄符號代表農神的鐮刀）。最大衛星土衛六（泰坦）比水星還大，表面有液態甲烷湖泊；土衛二（恩克拉多斯）從南極噴出水柱，表面下可能有液態海洋。',
+    parent:'土星光環是最能說明「尺度差異」的例子：環的寬度數十萬公里，但厚度不到100公尺。問孩子比例感：這就像把A4紙放大到足球場那麼大的平面！土衛二噴出水柱、表面下可能有海洋——太陽系找生命的熱門地點！',
+    facts:['光環寬數十萬公里','密度低於水','274顆衛星','泰坦有甲烷湖泊'] },
+  { id:'uranus', icon:'🩵', name:'天王星', en:'Uranus',
+    kid:'天王星是一個奇怪的星球，因為它是「橫躺著」在轉！就像你躺在地板上打滾一樣。它是藍綠色的，因為大氣裡有甲烷。1781年才被人類用望遠鏡發現！',
+    mid:'天王星自轉軸傾斜97.9°，幾乎平行於軌道面，推測因早期碰撞導致。與海王星同屬冰巨行星，甲烷大氣吸收紅光呈藍綠色。1781年威廉·赫歇爾以望遠鏡發現，是人類用望遠鏡發現的第一顆行星。英文名Uranus來自古希臘天空之神烏拉諾斯。',
+    parent:'天王星傾斜的自轉軸是絕佳話題：北極會連續42年都是夏天、接著42年都是冬天！討論行星早期碰撞如何塑造太陽系的多樣性，引發孩子對「如果地球也這樣傾斜」的想像。',
+    facts:['自轉軸傾斜97.9°','冰巨行星','望遠鏡發現第一顆','藍綠色甲烷大氣'] },
+  { id:'neptune', icon:'💙', name:'海王星', en:'Neptune',
+    kid:'海王星是太陽系最遠的行星！它有一個神奇的大黑斑，跟木星的大紅斑一樣都是超大颱風。它的風速是太陽系最快的，時速達2100公里，比超音速飛機還快！它的名字來自羅馬海神尼普頓。',
+    mid:'海王星是1846年靠<b>數學計算預測</b>發現的——科學家根據天王星軌道異常推算位置，因此被稱為「筆尖上算出的行星」。甲烷大氣呈深藍色。1989年旅行者二號發現「大黑斑」颶風，風速達每小時2100公里，為太陽系最強。大黑斑後來消失又重新出現，顯示海王星大氣極為動盪。',
+    parent:'海王星的發現故事是科學方法的最佳案例：科學家根據天王星軌道擾動，純靠數學計算出「應有一顆未知行星」，再指向望遠鏡就找到了！和孩子討論：這說明數學和物理定律的預測能力。大黑斑的神秘消失與再現也很適合延伸討論天氣系統。',
+    facts:['最遠行星','風速最強2100km/h','數學預測發現','大黑斑神秘颶風'] },
+];
+
+let currentRole = 'kid', currentZone = 'rainbow', selectedPlanet = null;
+
+function setRole(r) {
+  currentRole = r;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.toggle('active', b.dataset.r === r));
+  renderCard();
+}
+function setZone(z) {
+  currentZone = z;
+  ['rainbow','planets','sky','star'].forEach(id => document.getElementById('pill-'+id).classList.toggle('active', id===z));
+  selectedPlanet = null;
+  renderCard();
+}
+function selectPlanet(id) {
+  selectedPlanet = selectedPlanet === id ? null : id;
+  renderCard();
+}
+
+function renderCard() {
+  const card = document.getElementById('mainCard');
+  const role = ROLES[currentRole];
+  const zone = ZONES[currentZone];
+  const lines = zone[currentRole].split('\n\n').map(l => `<p style="margin-bottom:0.6rem">${l}</p>`).join('');
+
+  let planetSection = '';
+  if (currentZone === 'planets') {
+    const chips = PLANETS.map(p =>
+      `<div class="planet-chip ${selectedPlanet===p.id?'selected':''}" onclick="selectPlanet('${p.id}')">
+        <span class="planet-icon">${p.icon}</span>${p.name}
+      </div>`
+    ).join('');
+    let detail = '';
+    if (selectedPlanet) {
+      const p = PLANETS.find(x => x.id === selectedPlanet);
+      const facts = p.facts.map(f => `<span class="fact-badge">${f}</span>`).join('');
+      detail = `<div class="planet-detail show">
+        <div class="planet-detail-title">${p.icon} ${p.name}（${p.en}）</div>
+        <div style="font-size:13px;line-height:1.8">${p[currentRole]}</div>
+        <div class="fact-row">${facts}</div>
+      </div>`;
+    }
+    planetSection = `<div class="planet-grid">${chips}</div>${detail}`;
+  }
+
+  const nextMap = { rainbow:'planets', planets:'sky', sky:'star', star:null };
+  const nextLabel = { planets:'前往八大行星 →', sky:'前往天球區 C10 →', star:'前往星座盤 C07 →' };
+  const nz = nextMap[currentZone];
+  const nextBtn = nz
+    ? `<div style="margin-top:1rem"><button class="next-btn primary" onclick="setZone('${nz}')">${nextLabel[nz]}</button></div>`
+    : `<div style="margin-top:1rem;font-size:13px;color:#888">🎉 本次導覽路線完成！感謝參觀</div>`;
+
+  card.innerHTML = `
+    <div class="guide-header">
+      <div class="guide-avatar" style="background:${role.bg};color:${role.color}">${role.emoji}</div>
+      <div><div class="guide-name">${role.name}</div><div class="guide-desc">${role.desc}</div></div>
+    </div>
+    <span class="zone-tag ${zone.tag}">${zone.tagText}</span>
+    <div class="speech-bubble">${lines}</div>
+    ${planetSection}
+    ${nextBtn}
+  `;
+}
+
+renderCard();
+</script>
+</body>
+</html>
