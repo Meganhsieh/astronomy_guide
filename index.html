@@ -45,6 +45,48 @@
   .next-btn:hover { background: #f5f5f0; }
   .next-btn.primary { background: #3C3489; color: #CECBF6; border-color: #3C3489; }
   .next-btn.primary:hover { background: #26215C; }
+
+  /* 彩虹橋延伸內容 */
+  .rainbow-section { margin-top: 1rem; }
+  .rainbow-tab-row { display: flex; gap: 6px; margin-bottom: 0.75rem; flex-wrap: wrap; }
+  .rtab { padding: 4px 12px; border-radius: 999px; font-size: 12px; cursor: pointer; border: 1px solid #ddd; background: #f5f5f0; color: #666; transition: all .15s; }
+  .rtab.active { background: #FAEEDA; color: #633806; border-color: #FAC775; font-weight: 500; }
+  .rainbow-panel { display: none; }
+  .rainbow-panel.show { display: block; }
+  .info-block { background: #f5f5f0; border-radius: 8px; padding: 0.9rem 1.1rem; font-size: 13px; line-height: 1.8; color: #1a1a1a; margin-bottom: 0.75rem; }
+  .info-block b { color: #1a1a1a; }
+  .highlight-bar { border-left: 3px solid #378ADD; background: #E6F1FB; border-radius: 0 6px 6px 0; padding: 0.7rem 1rem; font-size: 13px; color: #0C447C; line-height: 1.7; margin: 0.75rem 0; }
+  .story-bar { border-left: 3px solid #FAC775; background: #FAEEDA; border-radius: 0 6px 6px 0; padding: 0.7rem 1rem; font-size: 13px; color: #633806; line-height: 1.7; margin: 0.75rem 0; }
+  .step-list { list-style: none; padding: 0; margin: 0.5rem 0; }
+  .step-list li { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e8e5dd; font-size: 13px; line-height: 1.7; color: #333; }
+  .step-list li:last-child { border-bottom: none; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: #E6F1FB; color: #0C447C; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .rainbow-bar-vis { display: flex; height: 10px; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+  .rainbow-bar-vis div { flex: 1; }
+  .video-list { list-style: none; padding: 0; margin: 0.5rem 0 0; }
+  .video-list li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 12px; color: #555; }
+  .video-list li:last-child { border-bottom: none; }
+  .video-list a { color: #185FA5; text-decoration: none; font-weight: 500; white-space: nowrap; }
+  .video-list a:hover { text-decoration: underline; }
+  .section-title { font-size: 13px; font-weight: 600; color: #1a1a1a; margin: 1rem 0 0.4rem; }
+
+  /* 筆記區 */
+  .notes-section { margin-top: 1.25rem; border-top: 1px dashed #d0cdc5; padding-top: 1rem; }
+  .notes-title { font-size: 12px; font-weight: 600; color: #888; letter-spacing: 0.05em; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px; }
+  .note-item { background: #fffef5; border: 1px solid #e8e0c0; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.5rem; position: relative; }
+  .note-item-title { font-size: 13px; font-weight: 600; color: #1a1a1a; margin-bottom: 3px; }
+  .note-item-body { font-size: 13px; color: #444; line-height: 1.7; white-space: pre-wrap; }
+  .note-item-meta { font-size: 11px; color: #aaa; margin-top: 5px; }
+  .note-del-btn { position: absolute; top: 8px; right: 8px; background: none; border: none; cursor: pointer; color: #ccc; font-size: 15px; line-height: 1; padding: 2px 4px; border-radius: 4px; }
+  .note-del-btn:hover { color: #e24b4a; background: #fdf0f0; }
+  .note-add-form { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 6px; }
+  .note-add-form input, .note-add-form textarea { font-family: inherit; font-size: 13px; border: 1px solid #ddd; border-radius: 6px; padding: 7px 10px; color: #1a1a1a; background: #fff; width: 100%; outline: none; }
+  .note-add-form input:focus, .note-add-form textarea:focus { border-color: #378ADD; }
+  .note-add-form textarea { resize: vertical; min-height: 70px; }
+  .note-add-btn { align-self: flex-start; padding: 6px 16px; background: #3C3489; color: #CECBF6; border: none; border-radius: 6px; font-size: 13px; cursor: pointer; }
+  .note-add-btn:hover { background: #26215C; }
+  .note-toggle-btn { font-size: 12px; color: #888; background: none; border: 1px solid #ddd; border-radius: 999px; padding: 3px 10px; cursor: pointer; margin-left: auto; }
+  .note-toggle-btn:hover { border-color: #999; color: #333; }
 </style>
 </head>
 <body>
@@ -110,6 +152,116 @@ const ZONES = {
   },
 };
 
+const RAINBOW_CONTENT = {
+  dispersion: {
+    label: '什麼是色散？',
+    kid: `<div class="info-block">
+      太陽光看起來是白色的，但其實它是由<b>七種顏色的光</b>混合在一起的！當光線穿過玻璃三稜鏡或雨後的小水珠，不同顏色的光會彎曲不同的角度，就這樣分開來，形成彩虹。這個現象叫做「色散」，就是顏色散開來的意思！
+      <div class="rainbow-bar-vis" style="margin-top:10px">
+        <div style="background:#e63030"></div><div style="background:#e67a00"></div><div style="background:#e6c700"></div><div style="background:#33a85e"></div><div style="background:#1a6fcc"></div><div style="background:#2e3d9e"></div><div style="background:#6b2fa0"></div>
+      </div>
+    </div>
+    <div class="highlight-bar">
+      <b>彩虹 vs 霓</b>：雨後天空有時會出現兩道彩虹！<br>
+      • <b>虹</b>（下面那道）：光在水珠裡折射兩次、反射一次，顏色較亮<br>
+      • <b>霓</b>（上面那道）：光折射兩次、反射兩次，顏色較暗，順序上下相反
+    </div>`,
+    mid: `<div class="info-block">
+      <b>色散</b>是指白光通過稜鏡（或水珠）後，被分解成各色光的現象。原因是<b>不同波長的光在介質中折射率不同</b>——紫光折射率最大（彎曲最多），紅光最小。白光通過三稜鏡後，七色光依折射角大小分散，就形成彩虹色帶。
+      <div class="rainbow-bar-vis" style="margin-top:10px">
+        <div style="background:#e63030"></div><div style="background:#e67a00"></div><div style="background:#e6c700"></div><div style="background:#33a85e"></div><div style="background:#1a6fcc"></div><div style="background:#2e3d9e"></div><div style="background:#6b2fa0"></div>
+      </div>
+    </div>
+    <div class="highlight-bar">
+      <b>主虹（虹）</b>：仰角約42°，光在水珠中 折射2次＋反射1次，內紫外紅<br>
+      <b>副虹（霓）</b>：仰角約51°，光 折射2次＋反射2次，強度較弱，顏色順序與虹相反（內紅外紫）
+    </div>`,
+    parent: `<div class="info-block">
+      色散（dispersion）源於不同頻率的光在介質中傳播速度不同，導致折射率各異。這一現象不只解釋彩虹，更是現代光譜學的基礎，廣泛應用於稜鏡分光儀、光纖通訊、天文望遠鏡等領域。
+      <div class="rainbow-bar-vis" style="margin-top:10px">
+        <div style="background:#e63030"></div><div style="background:#e67a00"></div><div style="background:#e6c700"></div><div style="background:#33a85e"></div><div style="background:#1a6fcc"></div><div style="background:#2e3d9e"></div><div style="background:#6b2fa0"></div>
+      </div>
+    </div>
+    <div class="highlight-bar">
+      <b>虹與霓的差別</b>：虹（主虹）仰角約42°，霓（副虹）仰角約51°，兩者顏色順序相反。霓因多一次反射，光強較弱，較少見。這也是為何雙彩虹出現時，外側那道顏色較淡且上下顛倒。
+    </div>`
+  },
+  newton: {
+    label: '牛頓的發現',
+    kid: `<div class="story-bar">1666 年，22歲的牛頓因為瘟疫躲在家裡，就像我們在家上課一樣。他拿了一塊三角形的玻璃稜鏡，放在窗縫射進來的陽光下……</div>
+    <div class="info-block">
+      <ul class="step-list">
+        <li><div class="step-num">1</div><div>他發現白色的陽光通過稜鏡後，牆上出現了七種顏色的彩色光帶！</div></li>
+        <li><div class="step-num">2</div><div>別人說是稜鏡把顏色「加」進去的，但牛頓不相信。</div></li>
+        <li><div class="step-num">3</div><div>他把第二塊稜鏡反過來，讓七色光再穿過去——七色光又變回白光了！這證明白光本來就是由七種顏色組成的！</div></li>
+      </ul>
+    </div>
+    <div class="highlight-bar">牛頓說七種顏色對應音樂的七個音階（Do Re Mi Fa Sol La Si），他覺得宇宙有一種神秘的和諧！</div>`,
+    mid: `<div class="story-bar"><b>1666 年，劍橋大學因瘟疫封閉。</b>牛頓回家自學期間，進行了一系列三稜鏡實驗，奠定了現代光學的基礎。</div>
+    <div class="info-block">
+      <ul class="step-list">
+        <li><div class="step-num">1</div><div><b>發現色散</b>：白光穿過三稜鏡出現彩色光帶。當時主流觀點認為是稜鏡「染色」了光線。</div></li>
+        <li><div class="step-num">2</div><div><b>提出假設</b>：牛頓認為白光本身就由各種顏色的光組成，三稜鏡只是把它們「分開」，而非加入顏色。</div></li>
+        <li><div class="step-num">3</div><div><b>雙稜鏡實驗</b>：他在第一塊稜鏡後緊接方向相反的第二塊稜鏡，七色光重新合回白光，完美證明了假設。</div></li>
+      </ul>
+    </div>
+    <div class="highlight-bar">牛頓將七色對應音樂七音階（Do Re Mi Fa Sol La Si），反映了他相信自然界存在數學和諧的信念。</div>
+    <p class="section-title">影片重點時間點</p>
+    <ul class="video-list">
+      <li><a href="https://youtu.be/FcimVGsqzpc?t=231" target="_blank">03:51</a> 牛頓發現色散現象</li>
+      <li><a href="https://youtu.be/FcimVGsqzpc?t=318" target="_blank">05:18</a> 不同顏色光折射角度不同的動畫解釋</li>
+      <li><a href="https://youtu.be/FcimVGsqzpc?t=391" target="_blank">06:31</a> 牛頓對色散的假設：白光是由不同顏色的光組成</li>
+      <li><a href="https://youtu.be/FcimVGsqzpc?t=485" target="_blank">08:05</a> 雙稜鏡實驗：彩色光合回白光的動畫</li>
+    </ul>`,
+    parent: `<div class="story-bar"><b>1666 年，瘟疫讓劍橋大學關閉，22歲的牛頓返鄉。</b>就在這段隔離期間，他同時研究出微積分、萬有引力定律和光的色散理論——科學史上最富成果的「隔離」之一。</div>
+    <div class="info-block">
+      <ul class="step-list">
+        <li><div class="step-num">1</div><div><b>關鍵實驗設計</b>：牛頓先讓白光通過第一塊稜鏡產生色散，再讓色散後的七色光通過方向相反的第二塊稜鏡，七色光重新合成白光。</div></li>
+        <li><div class="step-num">2</div><div><b>科學意義</b>：這是歷史上第一次用實驗「可逆性」證明白光的本質，徹底推翻了「稜鏡染色」的舊說法。</div></li>
+        <li><div class="step-num">3</div><div><b>延伸影響</b>：這個發現直接催生了後來的光譜學，最終讓科學家在150年後能夠分析遙遠星球的化學成分。</div></li>
+      </ul>
+    </div>
+    <div class="highlight-bar">帶孩子思考：牛頓的「雙稜鏡實驗」為什麼聰明？因為他設計了可以「逆轉」的實驗，用結果的可逆性來驗證原理——這是科學方法的精髓。</div>
+    <p class="section-title">影片重點時間點</p>
+    <ul class="video-list">
+      <li><a href="https://youtu.be/FcimVGsqzpc?t=231" target="_blank">03:51</a> 牛頓發現色散現象</li>
+      <li><a href="https://youtu.be/FcimVGsqzpc?t=318" target="_blank">05:18</a> 不同顏色光折射角度不同的動畫解釋</li>
+      <li><a href="https://youtu.be/FcimVGsqzpc?t=391" target="_blank">06:31</a> 牛頓假設：白光由不同顏色的光組成</li>
+      <li><a href="https://youtu.be/FcimVGsqzpc?t=485" target="_blank">08:05</a> 雙稜鏡實驗動畫解釋</li>
+    </ul>`
+  },
+  fraunhofer: {
+    label: '夫朗和斐與暗線',
+    kid: `<div class="story-bar">牛頓發現彩虹光帶之後 150 年，科學家再仔細看，發現彩虹裡藏著很多黑色細縫……</div>
+    <div class="info-block">
+      <ul class="step-list">
+        <li><div class="step-num">1</div><div><b>伍拉斯頓（1802年）</b>：第一個注意到彩色光帶裡夾著「神秘暗線」，但沒有繼續研究。</div></li>
+        <li><div class="step-num">2</div><div><b>夫朗和斐（1814年）</b>：把暗線全部數清楚，一共數出了 <b>574 條</b>！還把最明顯的幾條用英文字母 A、B、C…G 標記，這些線後來就叫「夫朗和斐線」。</div></li>
+        <li><div class="step-num">3</div><div><b>最厲害的地方</b>：夫朗和斐發明了「繞射光柵」，可以比三稜鏡更精確地量出每條暗線的位置，精確到小數點下三位！</div></li>
+      </ul>
+    </div>
+    <div class="highlight-bar">夫朗和斐雖然不知道這些暗線是什麼，但他仔細記錄下來，讓後來的科學家用來發現太陽是由什麼元素組成的！</div>`,
+    mid: `<div class="story-bar"><b>1814年，德國光學家夫朗和斐</b>在分析太陽光譜時，不只看到暗線，更用他自製的精密儀器，仔細測量了每一條的位置。</div>
+    <div class="info-block">
+      <ul class="step-list">
+        <li><div class="step-num">1</div><div><b>發現數量</b>：夫朗和斐精確數出 <b>574條暗線</b>，依明顯程度標記為 A、B、C…G（主要）和小寫字母（次要），後稱「夫朗和斐線」。</div></li>
+        <li><div class="step-num">2</div><div><b>繞射光柵（1821年）</b>：他發明了色散效果遠優於稜鏡的繞射光柵，能直接精確測量暗線波長，精確至小數點下三位。</div></li>
+        <li><div class="step-num">3</div><div><b>比較不同光源</b>：他比對了月球、金星、天狼星、電火花等不同光源的光譜，確認這些暗線真的來自太陽（或恆星本身），不是儀器誤差。</div></li>
+      </ul>
+    </div>
+    <div class="highlight-bar">今天的光譜技術可以看到太陽光譜中約 <b>25,000 條暗線</b>。這些暗線的背後，是量子力學的奧秘——每種元素都有自己獨特的「指紋光譜」，讓科學家從地球就能知道遠方恆星的化學組成。</div>`,
+    parent: `<div class="story-bar"><b>夫朗和斐的人生堪稱比戲劇還戲劇化。</b>他出生貧寒，11歲成孤兒，在慕尼黑玻璃作坊當學徒。1801年作坊崩塌，他奇蹟式獲救，在場的巴伐利亞選帝侯當場賞了他18個金馬克——他用這筆錢買了新機具、付清賣身契，從此改變命運。</div>
+    <div class="info-block">
+      <ul class="step-list">
+        <li><div class="step-num">1</div><div><b>光譜研究（1814年）</b>：精確記錄574條太陽暗線，命名為「夫朗和斐線」，並比較月球、金星、天狼星等不同光源的光譜，確認暗線來自光源本身而非儀器。</div></li>
+        <li><div class="step-num">2</div><div><b>繞射光柵（1821年）</b>：發明色散均勻、精度遠高於稜鏡的繞射光柵，奠定現代光譜儀的基礎。</div></li>
+        <li><div class="step-num">3</div><div><b>延伸貢獻</b>：他製作的精密望遠鏡被貝塞爾用來測量「恆星視差」——首次直接證明地球在公轉。巴伐利亞也因他而取代英國，成為當時光學儀器製作中心。</div></li>
+      </ul>
+    </div>
+    <div class="highlight-bar">夫朗和斐暗線的真正意義，要等到更後來才被揭開：每條暗線對應一種元素吸收特定波長光的「指紋」。這讓人類第一次能夠分析遠在億萬公里之外的太陽和恆星的化學成分——彩虹裡藏著的，是整個宇宙的元素表。</div>`
+  }
+};
+
 const PLANETS = [
   { id:'mercury', icon:'⚫', name:'水星', en:'Mercury',
     kid:'水星是最靠近太陽的行星，也是最小的！它白天超熱（432°C），晚上超冷（-172°C），溫差有600°C喔！它的名字來自羅馬神話速度最快的信使神——墨丘利，就像頭上插了翅膀的快遞員！',
@@ -138,7 +290,7 @@ const PLANETS = [
     facts:['太陽系最大','體積地球×1321','大紅斑颱風300年+','95顆衛星'] },
   { id:'saturn', icon:'🪐', name:'土星', en:'Saturn',
     kid:'土星最特別的就是它漂亮的光環！那些環是由冰塊和岩石碎片組成的，寬度超廣但薄薄地圍繞著土星轉。土星密度很低，理論上可以浮在水上！它在中國古代叫「鎮星」或「填星」！',
-    mid:'土星光環主要由冰粒組成，寬達數十萬公里但厚度僅幾十公尺，著名的「卡西尼縫」寬約4800公里。土星平均密度（0.687 g/cm³）低於水。英文名Saturn來自羅馬農業之神薩圖爾努斯（♄符號代表農神的鐮刀）。最大衛星土衛六（泰坦）比水星還大，表面有液態甲烷湖泊；土衛二（恩克拉多斯）從南極噴出水柱，表面下可能有液態海洋。',
+    mid:'土星光環主要由冰粒組成，寬達數十萬公里但厚度僅幾十公尺，著名的「卡西尼縫」寬約4800公里。土星平均密度（0.687 g/cm³）低於水。英文名Saturn來自羅馬農業之神薩圖爾努斯。最大衛星土衛六（泰坦）比水星還大，表面有液態甲烷湖泊；土衛二（恩克拉多斯）從南極噴出水柱，表面下可能有液態海洋。',
     parent:'土星光環是最能說明「尺度差異」的例子：環的寬度數十萬公里，但厚度不到100公尺。問孩子比例感：這就像把A4紙放大到足球場那麼大的平面！土衛二噴出水柱、表面下可能有海洋——太陽系找生命的熱門地點！',
     facts:['光環寬數十萬公里','密度低於水','274顆衛星','泰坦有甲烷湖泊'] },
   { id:'uranus', icon:'🩵', name:'天王星', en:'Uranus',
@@ -153,7 +305,7 @@ const PLANETS = [
     facts:['最遠行星','風速最強2100km/h','數學預測發現','大黑斑神秘颶風'] },
 ];
 
-let currentRole = 'kid', currentZone = 'rainbow', selectedPlanet = null;
+let currentRole = 'kid', currentZone = 'rainbow', selectedPlanet = null, currentRainbowTab = 'dispersion';
 
 function setRole(r) {
   currentRole = r;
@@ -170,12 +322,37 @@ function selectPlanet(id) {
   selectedPlanet = selectedPlanet === id ? null : id;
   renderCard();
 }
+function setRainbowTab(tab) {
+  currentRainbowTab = tab;
+  renderCard();
+}
+
+function renderRainbowExtra() {
+  const tabs = [
+    { key: 'dispersion', label: '什麼是色散？' },
+    { key: 'newton',     label: '牛頓的發現' },
+    { key: 'fraunhofer', label: '夫朗和斐與暗線' },
+  ];
+  const tabHtml = tabs.map(t =>
+    `<button class="rtab ${currentRainbowTab === t.key ? 'active' : ''}" onclick="setRainbowTab('${t.key}')">${t.label}</button>`
+  ).join('');
+  const content = RAINBOW_CONTENT[currentRainbowTab][currentRole];
+  return `<div class="rainbow-section">
+    <div class="rainbow-tab-row">${tabHtml}</div>
+    <div class="rainbow-panel show">${content}</div>
+  </div>`;
+}
 
 function renderCard() {
   const card = document.getElementById('mainCard');
   const role = ROLES[currentRole];
   const zone = ZONES[currentZone];
   const lines = zone[currentRole].split('\n\n').map(l => `<p style="margin-bottom:0.6rem">${l}</p>`).join('');
+
+  let extraSection = '';
+  if (currentZone === 'rainbow') {
+    extraSection = renderRainbowExtra();
+  }
 
   let planetSection = '';
   if (currentZone === 'planets') {
@@ -204,6 +381,8 @@ function renderCard() {
     ? `<div style="margin-top:1rem"><button class="next-btn primary" onclick="setZone('${nz}')">${nextLabel[nz]}</button></div>`
     : `<div style="margin-top:1rem;font-size:13px;color:#888">🎉 本次導覽路線完成！感謝參觀</div>`;
 
+  const notesHtml = renderNotesSection(currentZone);
+
   card.innerHTML = `
     <div class="guide-header">
       <div class="guide-avatar" style="background:${role.bg};color:${role.color}">${role.emoji}</div>
@@ -211,9 +390,94 @@ function renderCard() {
     </div>
     <span class="zone-tag ${zone.tag}">${zone.tagText}</span>
     <div class="speech-bubble">${lines}</div>
+    ${extraSection}
     ${planetSection}
     ${nextBtn}
+    ${notesHtml}
   `;
+}
+
+/* ── 筆記功能 ── */
+function notesKey(zone) { return 'guide_notes_' + zone; }
+
+function loadNotes(zone) {
+  try { return JSON.parse(localStorage.getItem(notesKey(zone))) || []; }
+  catch(e) { return []; }
+}
+
+function saveNotes(zone, notes) {
+  localStorage.setItem(notesKey(zone), JSON.stringify(notes));
+}
+
+function renderNotesSection(zone) {
+  const notes = loadNotes(zone);
+  const items = notes.map((n, i) => `
+    <div class="note-item" id="note-item-${i}">
+      <div class="note-item-title">${escHtml(n.title)}</div>
+      <div class="note-item-body">${escHtml(n.body)}</div>
+      <div class="note-item-meta">${n.date}</div>
+      <button class="note-del-btn" onclick="deleteNote('${zone}',${i})" title="刪除">✕</button>
+    </div>`).join('');
+
+  const emptyMsg = notes.length === 0
+    ? `<div style="font-size:12px;color:#bbb;padding:6px 0">還沒有筆記，加入第一則吧！</div>` : '';
+
+  return `
+    <div class="notes-section">
+      <div class="notes-title">
+        ✏️ 我的筆記（${notes.length}）
+        <button class="note-toggle-btn" onclick="toggleNoteForm()" id="noteToggleBtn">＋ 新增</button>
+      </div>
+      ${emptyMsg}
+      <div id="notesList">${items}</div>
+      <div id="noteForm" style="display:none">
+        <div class="note-add-form">
+          <input type="text" id="noteTitle" placeholder="筆記標題（選填）" maxlength="60">
+          <textarea id="noteBody" placeholder="輸入你的導覽筆記、補充說明或心得…" rows="3"></textarea>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="note-add-btn" onclick="submitNote('${zone}')">儲存筆記</button>
+            <button class="note-toggle-btn" onclick="toggleNoteForm()" style="margin-left:0">取消</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function toggleNoteForm() {
+  const form = document.getElementById('noteForm');
+  const btn  = document.getElementById('noteToggleBtn');
+  if (!form) return;
+  const showing = form.style.display !== 'none';
+  form.style.display = showing ? 'none' : 'block';
+  btn.textContent = showing ? '＋ 新增' : '收起';
+  if (!showing) document.getElementById('noteTitle') && document.getElementById('noteTitle').focus();
+}
+
+function submitNote(zone) {
+  const titleEl = document.getElementById('noteTitle');
+  const bodyEl  = document.getElementById('noteBody');
+  if (!bodyEl) return;
+  const body = bodyEl.value.trim();
+  if (!body) { bodyEl.focus(); return; }
+  const title = (titleEl ? titleEl.value.trim() : '') || '筆記';
+  const notes = loadNotes(zone);
+  const now = new Date();
+  const date = now.getFullYear() + '/' + String(now.getMonth()+1).padStart(2,'0') + '/' + String(now.getDate()).padStart(2,'0') + ' ' + String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  notes.unshift({ title, body, date });
+  saveNotes(zone, notes);
+  renderCard();
+}
+
+function deleteNote(zone, idx) {
+  if (!confirm('確定刪除這則筆記？')) return;
+  const notes = loadNotes(zone);
+  notes.splice(idx, 1);
+  saveNotes(zone, notes);
+  renderCard();
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 renderCard();
